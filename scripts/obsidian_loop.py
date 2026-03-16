@@ -30,6 +30,8 @@ sys.path.insert(0, str(SCRIPT_DIR))
 from obsidian_cli import ObsidianCLI, get_cli
 # 导入 NotebookLM bridge
 from bridge import ask_question as bridge_ask_question, AskOutput
+# 导入工具函数
+from utils import slugify, detect_language, format_references
 
 
 @dataclass
@@ -47,54 +49,7 @@ class NoteContext:
 
 # ========== 辅助函数 ==========
 
-def slugify(text: str) -> str:
-    """生成安全的文件名，支持中文"""
-    text = text.strip()
-    has_chinese = bool(re.search(r'[\u4e00-\u9fff]', text))
-
-    if has_chinese:
-        try:
-            from pypinyin import lazy_pinyin
-            safe = []
-            for ch in text.lower():
-                if ch.isalnum():
-                    safe.append(ch)
-                elif ch in (" ", "-", "_"):
-                    safe.append("-")
-                elif re.search(r'[\u4e00-\u9fff]', ch):
-                    py = lazy_pinyin(ch)
-                    safe.append("".join(py))
-            slug = "".join(safe).strip("-")
-        except ImportError:
-            safe = []
-            for ch in text:
-                if ch.isalnum() or re.search(r'[\u4e00-\u9fff]', ch):
-                    safe.append(ch)
-                elif ch in (" ", "-", "_"):
-                    safe.append("-")
-            slug = "".join(safe).strip("-")
-    else:
-        safe = []
-        for ch in text.strip().lower():
-            if ch.isalnum():
-                safe.append(ch)
-            elif ch in (" ", "-", "_"):
-                safe.append("-")
-        slug = "".join(safe).strip("-")
-
-    while "--" in slug:
-        slug = slug.replace("--", "-")
-    return slug or "note"
-
-
-def detect_language(text: str) -> str:
-    """检测文本主要语言"""
-    chinese_chars = len(re.findall(r'[\u4e00-\u9fff]', text))
-    total_chars = len(re.findall(r'[^\s]', text))
-    if total_chars > 0 and chinese_chars / total_chars > 0.3:
-        return "zh"
-    return "en"
-
+# slugify, detect_language, format_references 已移至 utils.py
 
 def load_template(name: str) -> Template:
     """加载模板文件，支持中文回退"""
@@ -105,49 +60,7 @@ def load_template(name: str) -> Template:
     return Template(template_path.read_text(encoding="utf-8"))
 
 
-def format_references(references: list[dict[str, Any]] | None, language: str = "en", max_refs: int = 10) -> str:
-    """格式化 NotebookLM 引用
-
-    Args:
-        references: 引用列表
-        language: 语言 ("en" 或 "zh")
-        max_refs: 最大引用数量（默认 10，避免命令行过长）
-    """
-    if not references:
-        return "" if language == "en" else "- 暂无引用信息"
-
-    # 限制引用数量
-    refs = references[:max_refs]
-
-    if language == "zh":
-        lines = ["## 引用来源\n"]
-        for ref in refs:
-            citation = ref.get("citation_number", "?")
-            quote = ref.get("quote", "")
-            source_id = ref.get("source_id", "")
-            lines.append(f"\n### 引用 [{citation}]")
-            if source_id:
-                lines.append(f"**来源**: `{source_id}`")
-            if quote:
-                lines.append(f"\n> {quote}")
-        if len(references) > max_refs:
-            lines.append(f"\n\n*... 还有 {len(references) - max_refs} 个引用未显示*")
-        return "\n".join(lines)
-    else:
-        lines = ["## References\n"]
-        for ref in refs:
-            citation = ref.get("citation_number", "?")
-            quote = ref.get("quote", "")
-            source_id = ref.get("source_id", "")
-            lines.append(f"\n### Citation [{citation}]")
-            if source_id:
-                lines.append(f"**Source**: `{source_id}`")
-            if quote:
-                lines.append(f"\n> {quote}")
-        if len(references) > max_refs:
-            lines.append(f"\n\n*... {len(references) - max_refs} more citations not shown*")
-        return "\n".join(lines)
-
+# format_references 已移至 utils.py
 
 def render_note(ctx: NoteContext) -> str:
     """渲染笔记"""

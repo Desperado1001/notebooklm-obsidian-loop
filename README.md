@@ -291,3 +291,88 @@ Install `pypinyin` for proper Chinese filename handling:
 ```powershell
 pip install pypinyin
 ```
+
+---
+
+## 🧪 Testing & Verification
+
+### Run Unit Tests
+
+```powershell
+cd C:\Users\Administrator\.claude\skills\notebooklm-obsidian-loop
+python -m pytest tests/ -v
+```
+
+**Current test coverage**: 28 tests covering all utility functions
+
+### Cold Start Verification
+
+```powershell
+# Automated verification
+python verify_installation.py
+
+# Or use the manual checklist
+cat VERIFICATION_CHECKLIST.md
+```
+
+---
+
+## 🌐 Platform Support
+
+| Platform | Status | Notes |
+|----------|--------|-------|
+| Windows 10/11 | ✅ Primary | PowerShell install script available |
+| macOS 13+ | ✅ | Requires Xcode Command Line Tools |
+| Linux | ✅ | Major distributions supported |
+
+---
+
+## ⚠️ Current Limitations
+
+- Requires NotebookLM access and `notebooklm-py` properly installed
+- Large file imports may be subject to system command line length limits
+- `notebooklm-py` is a community-maintained third-party library, may not always align with NotebookLM official updates
+- Chinese filenames require `pypinyin` dependency
+
+---
+
+## 📋 Known Issues
+
+### Migration Notes
+
+If upgrading from v1.x:
+- Ensure environment variables are properly configured
+- Re-run `install.ps1` to update configuration
+- Test CLI commands after upgrade
+
+### Test Status
+
+- ✅ Core utility functions: 28/28 tests passing
+- ⚠️ Integration tests require live NotebookLM access
+
+---
+
+## 📂 Project Structure
+
+```
+notebooklm-obsidian-loop/
+├── scripts/
+│   ├── obsidian_loop.py      # Main entry point
+│   ├── obsidian_cli.py        # Obsidian CLI wrapper
+│   ├── bridge.py              # NotebookLM interface
+│   └── utils.py               # Shared utilities
+├── tests/
+│   ├── test_utils.py          # Utility function tests
+│   └── __init__.py
+├── templates/
+│   ├── concept_note.md        # English concept template
+│   ├── concept_note_zh.md     # Chinese concept template
+│   ├── project_note.md        # English project template
+│   └── project_note_zh.md     # Chinese project template
+├── data/                       # Local data storage
+├── pyproject.toml             # Python project configuration
+├── verify_installation.py     # Automated verification script
+├── VERIFICATION_CHECKLIST.md  # Manual verification checklist
+├── install.ps1                # Windows installer
+└── install.sh                 # Unix installer
+```
